@@ -1,0 +1,26 @@
+databases:
+  - name: okr-db
+    plan: free
+    databaseName: okr_db
+    user: okr_user
+
+services:
+  - type: web
+    name: okr-app
+    plan: free
+    runtime: python
+    buildCommand: ./build.sh
+    startCommand: cd backend && python -m app.seed && uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: okr-db
+          property: connectionString
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DEBUG
+        value: "false"
+      - key: PYTHON_VERSION
+        value: "3.11.8"
+      - key: NODE_VERSION
+        value: "20"
