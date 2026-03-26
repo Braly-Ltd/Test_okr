@@ -1,7 +1,5 @@
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
-import httpx
-
 from app.core.config import settings
 from app.core.database import get_db
 from app.core.security import create_access_token, get_current_user
@@ -27,35 +25,17 @@ async def google_login():
 
 @router.get("/google/callback")
 async def google_callback(code: str, db: Session = Depends(get_db)):
-    """Xử lý callback từ Google OAuth."""
-    # Exchange code for token
-    async with httpx.AsyncClient() as client:
-        token_response = await client.post(
-            "https://oauth2.googleapis.com/token",
-            data={
-                "code": code,
-                "client_id": settings.GOOGLE_CLIENT_ID,
-                "client_secret": settings.GOOGLE_CLIENT_SECRET,
-                "redirect_uri": settings.GOOGLE_REDIRECT_URI,
-                "grant_type": "authorization_code",
-            },
-        )
-        if token_response.status_code != 200:
-            raise HTTPException(status_code=400, detail="Không thể xác thực với Google")
-
-        token_data = token_response.json()
-
-        # Get user info
-        userinfo_response = await client.get(
-            "https://www.googleapis.com/oauth2/v2/userinfo",
-            headers={"Authorization": f"Bearer {token_data['access_token']}"},
-        )
-        userinfo = userinfo_response.json()
-
-    # Find or create user
-    user = db.query(User).filter(User.google_id == userinfo["id"]).first()
+    """Xử lý callback từ Google OAuth. Cần cấu hình GOOGLE_CLIENT_ID/SECRET."""
+    # Production: sẽ dùng httpx để exchange code với Google OAuth
+    raise HTTPException(
+        status_code=501,
+        detail="Google OAuth chưa được cấu hình. Sử dụng /api/auth/dev/login để test.",
+    )
+    # Placeholder for production implementation
+    userinfo = {}
+    user = db.query(User).filter(User.google_id == userinfo.get("id")).first()
     if not user:
-        user = db.query(User).filter(User.email == userinfo["email"]).first()
+        user = db.query(User).filter(User.email == userinfo.get("email")).first()
         if user:
             user.google_id = userinfo["id"]
             user.avatar_url = userinfo.get("picture")

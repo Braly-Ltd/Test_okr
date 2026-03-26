@@ -7,7 +7,7 @@ class Settings(BaseSettings):
     DEBUG: bool = True
 
     # Database
-    DATABASE_URL: str = "postgresql://okr_user:okr_password@db:5432/okr_db"
+    DATABASE_URL: str = "sqlite:///./okr.db"
 
     # JWT
     SECRET_KEY: str = "your-secret-key-change-in-production"

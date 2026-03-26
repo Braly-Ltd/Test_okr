@@ -9,6 +9,7 @@ from app.models.team import Team
 from app.models.cycle import Cycle
 from app.models.objective import Objective
 from app.models.key_result import KeyResult
+from app.models.check_in import CheckIn  # noqa: F401 - needed for relationship resolution
 
 
 def seed():

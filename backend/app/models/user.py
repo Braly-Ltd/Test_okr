@@ -1,6 +1,6 @@
 from datetime import datetime, timezone
 
-from sqlalchemy import DateTime, Enum, ForeignKey, Integer, String
+from sqlalchemy import DateTime, ForeignKey, Integer, String
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.core.database import Base
@@ -14,8 +14,7 @@ class User(Base):
     name: Mapped[str] = mapped_column(String(255), nullable=False)
     avatar_url: Mapped[str | None] = mapped_column(String(500))
     role: Mapped[str] = mapped_column(
-        Enum("leadership", "team_lead", "employee", "people_ops", name="user_role"),
-        default="employee",
+        String(50), default="employee",
     )
     team_id: Mapped[int | None] = mapped_column(
         Integer, ForeignKey("teams.id"), nullable=True
